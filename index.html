@@ -940,7 +940,22 @@ document.getElementById("vgrid").innerHTML=V.length?V.map((v,i)=>{const u="https
   const sb=e.target.closest("[data-season]");if(sb){season=sb.dataset.season;drawS()}});
  tabs.addEventListener("click",e=>{const b=e.target.closest("button[data-s]");if(!b)return;cur=b.dataset.s;drawS()});
  tabs.addEventListener("keydown",e=>{if(!["ArrowDown","ArrowUp","ArrowLeft","ArrowRight"].includes(e.key))return;e.preventDefault();const i=TOP.findIndex(s=>s.id===cur);const n=(i+(e.key==="ArrowDown"||e.key==="ArrowRight"?1:-1)+TOP.length)%TOP.length;cur=TOP[n].id;drawS();document.getElementById("tab-"+cur).focus()});
- drawS();}
+ drawS();
+ /* links diretos (para o Instagram): #esportes, #politica, #basquete, #vocem, #cpi ... */
+ const ED_H={esportes:"Esportes",politica:"Política",justica:"Justiça",cidade:"Cidade",saude:"Saúde",eleicoes:"Eleições"};
+ const TEAM_H={basquete:"Basquete Assis",vocem:"VOCEM",assisense:"Atlético Assisense"};
+ const SER_H={cpi:"cpi-combustiveis",rpvs:"rpvs",orcamento:"orcamento-2027","eleicoes-2026":"eleicoes-2026",camara:"mesa-camara"};
+ const go2=id=>{const el=document.getElementById(id);if(el)setTimeout(()=>el.scrollIntoView(),60)};
+ const route=()=>{
+  const h=decodeURIComponent(location.hash.slice(1)).toLowerCase();if(!h)return;
+  if(ED_H[h]){st.ed=ED_H[h];st.n=9;draw();go2("trabalhos");return}
+  if(h==="materias"){st.ed="";draw();go2("trabalhos");return}
+  if(TEAM_H[h]&&teams.includes(TEAM_H[h])){cur="esportes";team=TEAM_H[h];season=null;drawS();go2("coberturas");return}
+  if(SER_H[h]&&OT.some(s=>s.id===SER_H[h])){cur=SER_H[h];drawS();go2("coberturas");return}
+  if(h==="bastidores"||h==="podcast"){go2(h==="podcast"?"sobre":"videos");return}
+ };
+ window.addEventListener("hashchange",route);route();
+}
 }
 
 /* player do Spotify: só fora do Claude, onde players embutidos funcionam */
