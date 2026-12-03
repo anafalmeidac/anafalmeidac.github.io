@@ -126,6 +126,12 @@ nav .btn{min-height:38px;padding:6px 16px;font-size:14px;background:#e9e3d3;colo
 .fc.sm h3{font-size:18px}
 .fc.sm p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 @media(max-width:520px){.fc.sm{grid-template-columns:96px minmax(0,1fr);gap:14px}.fc.sm .ph2{width:96px;height:96px}.fc.sm .tx{min-height:0}}
+.subs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.sub2{margin-bottom:22px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.ssn{font:600 13.5px Manrope,sans-serif;min-height:38px;padding:6px 12px;border:0;border-bottom:2px solid transparent;background:none;color:var(--mut);cursor:pointer}
+.ssn:hover{color:var(--ink)}
+.ssn[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--c)}
+.ssn small{opacity:.7}
 /* index */
 .tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
 .srch{flex:1 1 280px;position:relative}
@@ -903,19 +909,37 @@ document.getElementById("vgrid").innerHTML=V.length?V.map((v,i)=>{const u="https
   if(x.u&&byU[x.u]){const w=byU[x.u];return {href:w.url,t:w.t,d:w.d?fd(w):"",k:w.tipo,img:""}}
   if(x.v&&byV[x.v]){const v=byV[x.v];return {href:"https://www.youtube.com/watch?v="+v.id,t:v.t,d:v.d?fd({d:v.d}):"",k:"Vídeo",img:v.img||""}}
   return null};
+ /* esportes agrupados por time; o resto fica como aba própria */
+ const TEAM=s=>s.id.startsWith("basquete")?"Basquete Assis":s.id.startsWith("vocem")?"VOCEM":s.id.startsWith("assisense")?"Atlético Assisense":null;
+ const SUB=s=>{const tm=TEAM(s);let x=s.t;if(tm==="Basquete Assis")x=x.replace(/^Basquete Assis\s*·\s*/,"");else if(tm==="VOCEM")x=x.replace(/^VOCEM\s*/,"");else if(tm==="Atlético Assisense")x=x.replace(/^Atlético Assisense\s*/,"");return x};
+ const yr=s=>(s.t.match(/20\d\d/)||["0"])[0];
  const S=SER.map(s=>({...s,its:s.itens.map(item).filter(Boolean)})).filter(s=>s.its.length);
+ const SP=S.filter(TEAM), OT=S.filter(s=>!TEAM(s));
+ const teams=[...new Set(SP.map(TEAM))];
+ const TOP=[...OT.map(s=>({id:s.id,t:s.t,ed:s.ed,n:s.its.length})),...(SP.length?[{id:"esportes",t:"Esportes",ed:"Esportes",n:SP.reduce((a,s)=>a+s.its.length,0)}]:[])];
  const tabs=document.getElementById("stabs"),panel=document.getElementById("spanel");
  if(!S.length){document.getElementById("coberturas").remove()}else{
- let cur=S[0].id;const open=new Set();
- panel.addEventListener("click",e=>{const b=e.target.closest("[data-all]");if(!b)return;open.add(b.dataset.all);drawS()});
+ let cur=TOP[0].id,team=teams[0],season=null;const open=new Set();
+ const seasons=tm=>SP.filter(s=>TEAM(s)===tm).sort((a,b)=>yr(b)-yr(a));
+ const timeline=s=>`<span class="lb" style="--c:${cor(s.ed)}">${esc(s.ed)} · ${esc(s.periodo)}</span><h3>${esc(s.t)}</h3><p>${esc(s.intro)}</p><ol class="tl2">${(open.has(s.id)?s.its:s.its.slice(0,8)).map(i=>`<li><a href="${esc(i.href)}" target="_blank" rel="noopener"><div><div class="m"><span class="k">${esc(i.k)}</span>${i.d?`<span>${esc(i.d)}</span>`:""}</div><h4>${esc(i.t)}</h4></div>${i.img?`<img src="${esc(i.img)}" alt="" loading="lazy">`:""}</a></li>`).join("")}</ol>${s.its.length>8&&!open.has(s.id)?`<div class="more"><button type="button" class="btn" data-all="${esc(s.id)}">Ver todas as ${s.its.length}</button></div>`:""}`;
  const drawS=()=>{
-  tabs.innerHTML=S.map(s=>`<button type="button" role="tab" id="tab-${esc(s.id)}" aria-selected="${s.id===cur}" style="--c:${cor(s.ed)}" data-s="${esc(s.id)}"><b>${esc(s.t)}</b><span>${s.its.length}</span></button>`).join("");
-  const s=S.find(x=>x.id===cur);
-  panel.style.setProperty("--c",cor(s.ed));panel.setAttribute("aria-labelledby","tab-"+s.id);
-  panel.innerHTML=`<span class="lb" style="--c:${cor(s.ed)}">${esc(s.ed)} · ${esc(s.periodo)}</span><h3>${esc(s.t)}</h3><p>${esc(s.intro)}</p><ol class="tl2">${(open.has(s.id)?s.its:s.its.slice(0,8)).map(i=>`<li><a href="${esc(i.href)}" target="_blank" rel="noopener"><div><div class="m"><span class="k">${esc(i.k)}</span>${i.d?`<span>${esc(i.d)}</span>`:""}</div><h4>${esc(i.t)}</h4></div>${i.img?`<img src="${esc(i.img)}" alt="" loading="lazy">`:""}</a></li>`).join("")}</ol>${s.its.length>8&&!open.has(s.id)?`<div class="more"><button type="button" class="btn" data-all="${esc(s.id)}">Ver todas as ${s.its.length}</button></div>`:""}`;
+  tabs.innerHTML=TOP.map(s=>`<button type="button" role="tab" id="tab-${esc(s.id)}" aria-selected="${s.id===cur}" style="--c:${cor(s.ed)}" data-s="${esc(s.id)}"><b>${esc(s.t)}</b><span>${s.n}</span></button>`).join("");
+  if(cur==="esportes"){
+   const ss=seasons(team); if(!season||!ss.some(s=>s.id===season))season=ss[0].id;
+   const s=ss.find(x=>x.id===season);
+   panel.style.setProperty("--c",cor("Esportes"));panel.setAttribute("aria-labelledby","tab-esportes");
+   panel.innerHTML=`<div class="subs" role="group" aria-label="Times">${teams.map(tm=>`<button type="button" class="chip" style="--c:${cor("Esportes")}" data-team="${esc(tm)}" aria-pressed="${tm===team}">${esc(tm)}</button>`).join("")}</div><div class="subs sub2" role="group" aria-label="Temporadas">${ss.map(x=>`<button type="button" class="ssn" data-season="${esc(x.id)}" aria-pressed="${x.id===season}">${esc(SUB(x))} <small>${x.its.length}</small></button>`).join("")}</div>`+timeline(s);
+  }else{
+   const s=OT.find(x=>x.id===cur);
+   panel.style.setProperty("--c",cor(s.ed));panel.setAttribute("aria-labelledby","tab-"+s.id);
+   panel.innerHTML=timeline(s);
+  }
  };
+ panel.addEventListener("click",e=>{const a=e.target.closest("[data-all]");if(a){open.add(a.dataset.all);drawS();return}
+  const tb=e.target.closest("[data-team]");if(tb){team=tb.dataset.team;season=null;drawS();return}
+  const sb=e.target.closest("[data-season]");if(sb){season=sb.dataset.season;drawS()}});
  tabs.addEventListener("click",e=>{const b=e.target.closest("button[data-s]");if(!b)return;cur=b.dataset.s;drawS()});
- tabs.addEventListener("keydown",e=>{if(!["ArrowDown","ArrowUp","ArrowLeft","ArrowRight"].includes(e.key))return;e.preventDefault();const i=S.findIndex(s=>s.id===cur);const n=(i+(e.key==="ArrowDown"||e.key==="ArrowRight"?1:-1)+S.length)%S.length;cur=S[n].id;drawS();document.getElementById("tab-"+cur).focus()});
+ tabs.addEventListener("keydown",e=>{if(!["ArrowDown","ArrowUp","ArrowLeft","ArrowRight"].includes(e.key))return;e.preventDefault();const i=TOP.findIndex(s=>s.id===cur);const n=(i+(e.key==="ArrowDown"||e.key==="ArrowRight"?1:-1)+TOP.length)%TOP.length;cur=TOP[n].id;drawS();document.getElementById("tab-"+cur).focus()});
  drawS();}
 }
 
