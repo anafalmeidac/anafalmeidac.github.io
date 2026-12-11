@@ -81,7 +81,7 @@ nav .btn{min-height:38px;padding:6px 16px;font-size:14px;background:#e9e3d3;colo
 .lb{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--c)}
 .lb::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--c)}
 /* featured */
-.feat{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px}
+.feat{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px}.rx{margin-top:22px;display:flex;flex-direction:column}.rxh{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#5c6152;margin-bottom:4px}.rxi{display:flex;flex-direction:column;gap:3px;padding:12px 0;border-top:1px solid rgba(29,36,25,.14);text-decoration:none;font-size:12.5px;font-weight:600;color:#5c6152}.rxi b{font-size:15.5px;line-height:1.35;color:#1d2419;font-weight:700}.rxi:hover b{text-decoration:underline}
 .feat .col{display:grid;gap:20px}
 .fc{border:1px solid var(--line);border-radius:14px;padding:clamp(22px,2.6vw,30px);display:flex;flex-direction:column;gap:10px;background:var(--card);transition:border-color .15s,box-shadow .15s}
 .fc:hover{border-color:color-mix(in srgb,var(--c) 55%,var(--line));box-shadow:0 14px 34px -18px #2a20104d}
@@ -250,7 +250,7 @@ nav .btn{min-height:38px;padding:6px 16px;font-size:14px;background:#e9e3d3;colo
 <section class="band cov" aria-label="Cobertura por editoria"><div class="wrap"><div class="cg" id="beats"></div></div></section>
 
 <section class="band" id="destaques"><div class="wrap">
-  <div class="sh"><h2>Destaques</h2><p>Coberturas selecionadas</p></div>
+  <div class="sh"><h2>Destaques</h2><p>As matérias mais recentes de política e esporte</p></div>
   <div class="feat" id="feat"></div>
 </div></section>
 
@@ -894,10 +894,16 @@ bt.innerHTML=[...eds].sort((a,b)=>n(b)-n(a)).map(e=>`<button type="button" class
 bt.addEventListener("click",e=>{const b=e.target.closest(".beat");if(!b)return;st.ed=b.dataset.e;st.n=9;draw();document.getElementById("trabalhos").scrollIntoView()});
 
 /* destaques */
-const F=W.filter(w=>w.dest).slice(0,4);
+/* destaques automáticos: as 3 matérias mais recentes de política e esporte + o podcast, fixo */
+const POD=W.find(w=>w.img&&w.img.includes("podcast"));
+const F=W.filter(w=>w!==POD&&w.tipo!=="Projetos"&&["Política","Esportes","Eleições"].includes(w.ed)&&!(typeof isPre==="function"&&isPre(w)))
+ .sort((a,b)=>b.d.localeCompare(a.d)).slice(0,3).concat(POD?[POD]:[]);
 const fcBody=w=>`<span class="lb">${esc(w.ed)}</span><h3>${esc(w.t)}</h3><p>${esc(w.r)}</p><div class="fm"><span>${esc(w.tipo)} · ${esc(fd(w))}</span>${go(w)}</div>`;
 const fc=(w,big)=>w.img?(big?`<article class="fc big im" style="--c:${cor(w.ed)}"><img class="ph1" src="${esc(w.img)}" alt="" loading="lazy">${fcBody(w)}</article>`:`<article class="fc sm" style="--c:${cor(w.ed)}"><img class="ph2" src="${esc(w.img)}" alt="" loading="lazy"><div class="tx">${fcBody(w)}</div></article>`):`<article class="fc${big?" big":""}" style="--c:${cor(w.ed)}">${fcBody(w)}</article>`;
-if(F.length){const[l,...s]=F;document.getElementById("feat").innerHTML=fc(l,true)+`<div class="col">${s.map(w=>fc(w)).join("")}</div>`}
+if(F.length){const[l,...s]=F;
+ const OUT=W.filter(w=>!F.includes(w)&&w.tipo!=="Projetos"&&w.url&&!(typeof isPre==="function"&&isPre(w))).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,4);
+ const extra=l.img?"":`<div class="rx"><div class="rxh">Também recentes</div>${OUT.map(w=>`<a class="rxi" href="${esc(w.url)}" target="_blank" rel="noopener"><span><span style="color:${cor(w.ed)}">${esc(w.ed)}</span> · ${esc(fd(w))}</span><b>${esc(w.t)}</b></a>`).join("")}</div>`;
+ document.getElementById("feat").innerHTML=fc(l,true).replace(/<div class="fm">/,extra+'<div class="fm">')+`<div class="col">${s.map(w=>fc(w)).join("")}</div>`}
 
 /* trabalhos */
 const tpSel=document.getElementById("tp");
