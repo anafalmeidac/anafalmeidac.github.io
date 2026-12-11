@@ -943,8 +943,8 @@ document.getElementById("vgrid").innerHTML=V.length?V.map((v,i)=>{const u="https
  const byU=Object.fromEntries(W.map(w=>[w.url,w]));
  const byV=Object.fromEntries(VID.map(v=>[v.id,v]));
  const item=x=>{
-  if(x.u&&byU[x.u]){const w=byU[x.u];return {href:w.url,t:w.t,d:w.d?fd(w):"",k:w.tipo,img:""}}
-  if(x.v&&byV[x.v]){const v=byV[x.v];return {href:"https://www.youtube.com/watch?v="+v.id,t:v.t,d:v.d?fd({d:v.d}):"",k:"Vídeo",img:v.img||""}}
+  if(x.u&&byU[x.u]){const w=byU[x.u];return {href:w.url,t:w.t,d:w.d?fd(w):"",dr:w.d||"",k:w.tipo,img:""}}
+  if(x.v&&byV[x.v]){const v=byV[x.v];return {href:"https://www.youtube.com/watch?v="+v.id,t:v.t,d:v.d?fd({d:v.d}):"",k:"Vídeo",dr:v.d||"",img:v.img||""}}
   return null};
  /* esportes agrupados por time; o resto fica como aba própria */
  const TEAM=s=>s.id.startsWith("basquete")?"Basquete Assis":s.id.startsWith("vocem")?"VOCEM":s.id.startsWith("assisense")?"Atlético Assisense":null;
@@ -952,7 +952,7 @@ document.getElementById("vgrid").innerHTML=V.length?V.map((v,i)=>{const u="https
  const yr=s=>(s.t.match(/20\d\d/)||["0"])[0];
  /* data da matéria mais recente de cada cobertura: a cobertura atualizada por último aparece primeiro */
  const last=s=>s.itens.reduce((m,x)=>{const d=(x.u&&byU[x.u]&&byU[x.u].d)||(x.v&&byV[x.v]&&byV[x.v].d)||"";return d>m?d:m},"");
- const S=SER.map(s=>({...s,its:s.itens.map(item).filter(Boolean),l:last(s)})).filter(s=>s.its.length).sort((a,b)=>b.l.localeCompare(a.l));
+ const S=SER.map(s=>({...s,its:s.itens.map(item).filter(Boolean).sort((a,b)=>b.dr.localeCompare(a.dr)),l:last(s)})).filter(s=>s.its.length).sort((a,b)=>b.l.localeCompare(a.l));
  const SP=S.filter(TEAM), OT=S.filter(s=>!TEAM(s));
  const teams=[...new Set(SP.map(TEAM))];
  const TOP=[...OT.map(s=>({id:s.id,t:s.t,ed:s.ed,n:s.its.length,l:s.l})),...(SP.length?[{id:"esportes",t:"Esportes",ed:"Esportes",n:SP.reduce((a,s)=>a+s.its.length,0),l:SP[0].l}]:[])].sort((a,b)=>b.l.localeCompare(a.l));
