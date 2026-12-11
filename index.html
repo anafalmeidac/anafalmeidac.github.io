@@ -950,10 +950,12 @@ document.getElementById("vgrid").innerHTML=V.length?V.map((v,i)=>{const u="https
  const TEAM=s=>s.id.startsWith("basquete")?"Basquete Assis":s.id.startsWith("vocem")?"VOCEM":s.id.startsWith("assisense")?"Atlético Assisense":null;
  const SUB=s=>{const tm=TEAM(s);let x=s.t;if(tm==="Basquete Assis")x=x.replace(/^Basquete Assis\s*·\s*/,"");else if(tm==="VOCEM")x=x.replace(/^VOCEM\s*/,"");else if(tm==="Atlético Assisense")x=x.replace(/^Atlético Assisense\s*/,"");return x};
  const yr=s=>(s.t.match(/20\d\d/)||["0"])[0];
- const S=SER.map(s=>({...s,its:s.itens.map(item).filter(Boolean)})).filter(s=>s.its.length);
+ /* data da matéria mais recente de cada cobertura: a cobertura atualizada por último aparece primeiro */
+ const last=s=>s.itens.reduce((m,x)=>{const d=(x.u&&byU[x.u]&&byU[x.u].d)||(x.v&&byV[x.v]&&byV[x.v].d)||"";return d>m?d:m},"");
+ const S=SER.map(s=>({...s,its:s.itens.map(item).filter(Boolean),l:last(s)})).filter(s=>s.its.length).sort((a,b)=>b.l.localeCompare(a.l));
  const SP=S.filter(TEAM), OT=S.filter(s=>!TEAM(s));
  const teams=[...new Set(SP.map(TEAM))];
- const TOP=[...OT.map(s=>({id:s.id,t:s.t,ed:s.ed,n:s.its.length})),...(SP.length?[{id:"esportes",t:"Esportes",ed:"Esportes",n:SP.reduce((a,s)=>a+s.its.length,0)}]:[])];
+ const TOP=[...OT.map(s=>({id:s.id,t:s.t,ed:s.ed,n:s.its.length,l:s.l})),...(SP.length?[{id:"esportes",t:"Esportes",ed:"Esportes",n:SP.reduce((a,s)=>a+s.its.length,0),l:SP[0].l}]:[])].sort((a,b)=>b.l.localeCompare(a.l));
  const tabs=document.getElementById("stabs"),panel=document.getElementById("spanel");
  if(!S.length){document.getElementById("coberturas").remove()}else{
  let cur=TOP[0].id,team=teams[0],season=null;const open=new Set();
