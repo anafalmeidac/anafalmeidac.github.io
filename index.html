@@ -54,7 +54,8 @@ nav .btn{min-height:38px;padding:6px 16px;font-size:14px;background:#e9e3d3;colo
 .hero::before{content:"";position:absolute;right:-12%;top:-30%;width:60vw;height:60vw;max-width:780px;max-height:780px;border-radius:50%;background:radial-gradient(circle,#3e5232 0%,transparent 65%);opacity:.7}
 .hg{position:relative;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.9fr);gap:clamp(32px,6vw,80px);align-items:center}
 .ey{font-size:14px;font-weight:600;color:#b4bba4;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.ey i{width:8px;height:8px;border-radius:50%;background:#a8c47f;box-shadow:0 0 0 4px #a8c47f33}
+.ey span{flex:1 1 0%;min-width:0}
+.ey i{flex-shrink:0;width:8px;height:8px;border-radius:50%;background:#a8c47f;box-shadow:0 0 0 4px #a8c47f33}
 .hero h1{font-size:clamp(38px,5.2vw,64px);margin:16px 0 18px;color:#fff}
 .hero p{font-size:clamp(17px,1.5vw,19px);color:#c8ccbb;max-width:54ch;margin:0 0 30px}
 .hero p strong{color:#fff;font-weight:600}.stats{display:grid;grid-template-columns:repeat(4,auto);justify-content:start;gap:12px clamp(20px,3vw,40px);margin:34px 0 0;padding:22px 0 clamp(28px,4vw,48px);border-top:1px solid rgba(255,255,255,.14)}.stats div{display:flex;flex-direction:column}.stats dt{order:2;font-size:13px;color:#aeb39f;letter-spacing:.02em}.stats dd{order:1;margin:0;font-size:clamp(28px,3vw,38px);font-weight:800;letter-spacing:-.04em;color:#fff;line-height:1.1}.stats dd span{color:#d98b62}@media(max-width:560px){.stats{grid-template-columns:repeat(2,auto)}}
@@ -241,7 +242,7 @@ nav .btn{min-height:38px;padding:6px 16px;font-size:14px;background:#e9e3d3;colo
 
 <header class="band hero" id="topo"><div class="wrap hg">
   <div>
-    <div class="ey"><i></i>Jornalista · Reportagem, hard news e assessoria de imprensa</div>
+    <div class="ey"><i></i><span>Jornalista · Reportagem, hard news e produção&nbsp;multimídia</span></div>
     <h1>Ana Carolina de Almeida Ferreira</h1>
     <p>Repórter com foco em <strong>esporte</strong> e <strong>política</strong> no Vale do Paranapanema, cobrindo também saúde e segurança pública. Apuração rigorosa, documentos públicos e reportagem de campo, em texto, vídeo e transmissões ao vivo. Atualmente trabalhando no <strong>Portal AssisCity</strong>.</p>
     <div class="cta">
