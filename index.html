@@ -247,7 +247,7 @@ nav .btn{min-height:38px;padding:6px 16px;font-size:14px;background:#e9e3d3;colo
   <div>
     <div class="ey"><i></i><span>Jornalista · Reportagem, hard news e produção&nbsp;multimídia</span></div>
     <h1>Ana Carolina de Almeida Ferreira</h1>
-    <p>Repórter com foco em <strong>esporte</strong> e <strong>política</strong> no Vale do Paranapanema, cobrindo também saúde e segurança pública. Apuração rigorosa, documentos públicos e reportagem de campo, em texto, vídeo e transmissões ao vivo. Atualmente trabalhando no <strong>Portal AssisCity</strong>.</p>
+    <p>Repórter de <strong>esporte</strong>, com experiência na cobertura <strong>política</strong> e do poder público no Vale do Paranapanema. Reportagem, apuração com documentos, vídeo e transmissões ao vivo. Atualmente no <strong>Portal&nbsp;AssisCity</strong>.</p>
     <div class="cta">
       <a class="btn b1" href="#trabalhos">Ver trabalhos</a>
       <a class="btn b2 mob" href="#sobre">Sobre mim</a>
@@ -260,7 +260,7 @@ nav .btn{min-height:38px;padding:6px 16px;font-size:14px;background:#e9e3d3;colo
   <figure class="ph" style="margin:0"><img src="foto.webp" alt="Retrato de Ana Carolina de Almeida Ferreira" width="480" height="640" fetchpriority="high"><figcaption>Repórter</figcaption></figure>
 </div></header>
 
-<section class="band cov" aria-label="Cobertura por editoria"><div class="wrap"><div class="cg" id="beats"><!--pre--><button type="button" class="beat" style="--c:#6b8a3a;--w:100%" data-e="Esportes"><b>Esportes</b><span>373</span><div class="bar"><s></s></div></button><button type="button" class="beat" style="--c:#5a7896;--w:18%" data-e="Política"><b>Política</b><span>66</span><div class="bar"><s></s></div></button><button type="button" class="beat" style="--c:#86617f;--w:6%" data-e="Justiça"><b>Justiça</b><span>22</span><div class="bar"><s></s></div></button><button type="button" class="beat" style="--c:#b5653a;--w:3%" data-e="Cidade"><b>Cidade</b><span>11</span><div class="bar"><s></s></div></button><button type="button" class="beat" style="--c:#a64d57;--w:2%" data-e="Eleições"><b>Eleições</b><span>7</span><div class="bar"><s></s></div></button><button type="button" class="beat" style="--c:#c09332;--w:1%" data-e="Projetos"><b>Projetos</b><span>2</span><div class="bar"><s></s></div></button><button type="button" class="beat" style="--c:#9c4a3c;--w:0%" data-e="Saúde"><b>Saúde</b><span>1</span><div class="bar"><s></s></div></button><!--/pre--></div></div></section>
+<section class="band cov" aria-label="Cobertura por editoria"><div class="wrap"><div class="cg" id="beats"><!--pre--><button type="button" class="beat" style="--c:#6b8a3a;--w:100%" data-e="Esportes"><b>Esportes</b><span>373</span><div class="bar"><s></s></div></button><button type="button" class="beat" style="--c:#5a7896;--w:18%" data-e="Política"><b>Política</b><span>66</span><div class="bar"><s></s></div></button><button type="button" class="beat" style="--c:#86617f;--w:6%" data-e="Justiça"><b>Justiça</b><span>22</span><div class="bar"><s></s></div></button><button type="button" class="beat" style="--c:#b5653a;--w:3%" data-e="Cidade"><b>Cidade</b><span>11</span><div class="bar"><s></s></div></button><button type="button" class="beat" style="--c:#a64d57;--w:2%" data-e="Eleições"><b>Eleições</b><span>7</span><div class="bar"><s></s></div></button><!--/pre--></div></div></section>
 
 <section class="band" id="destaques"><div class="wrap">
   <div class="sh"><h2>Destaques</h2><p>As matérias mais recentes de política e esporte</p></div>
@@ -912,7 +912,7 @@ const mx=Math.max(...eds.map(n));
 
 /* faixa de editorias */
 const bt=document.getElementById("beats");
-bt.innerHTML=[...eds].sort((a,b)=>n(b)-n(a)).map(e=>`<button type="button" class="beat" style="--c:${cor(e)};--w:${Math.round(n(e)/mx*100)}%" data-e="${esc(e)}"><b>${esc(e)}</b><span>${n(e)}</span><div class="bar"><s></s></div></button>`).join("");
+bt.innerHTML=eds.filter(e=>n(e)>=5||e==="Eleições").sort((a,b)=>n(b)-n(a)).map(e=>`<button type="button" class="beat" style="--c:${cor(e)};--w:${Math.round(n(e)/mx*100)}%" data-e="${esc(e)}"><b>${esc(e)}</b><span>${n(e)}</span><div class="bar"><s></s></div></button>`).join("");
 bt.addEventListener("click",e=>{const b=e.target.closest(".beat");if(!b)return;st.ed=b.dataset.e;st.n=9;draw();document.getElementById("trabalhos").scrollIntoView()});
 
 /* destaques */
